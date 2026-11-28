@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body bgcolor="Yellow">
+    <nav>
+        <ul>
+            <li><a href="01.html" target="_blank">home</a></li>
+            <li><a href="11223.html " target="_blank">page2</a></li>
+            <li><a href="112.html" target="_blank">page3</a></li>
+            <li><a href="table.html" target="_blank">page4</a></li>
+        </ul>
+    </nav>
+    <h1>01.html file</h1>
+    <hr>
+    
+<img src="https://media3.giphy.com/media/v1.Y2lkPTc5MGI3NjExZzJyMmkyMjg2MDQ4NXRlMjVtdjBhcGx4MzRiOWM4cnFlNGxnd2ZoOSZlcD12MV9naWZzX3NlYXJjaCZjdD1n/XseFlXJDO27bAtTWnd/giphy.webp">
+    </nav>
+    
+</body>
+</html>
