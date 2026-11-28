@@ -1,0 +1,321 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shooting Game</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: #101827;
+    color: white;
+    font-family: Arial;
+    text-align: center;
+}
+
+h1 {
+    padding: 15px;
+    color: #00e5ff;
+}
+
+#game {
+    width: 400px;
+    height: 550px;
+    max-width: 95vw;
+    background: linear-gradient(#172d48, #07111e);
+    border: 3px solid #00e5ff;
+    margin: 10px auto;
+    position: relative;
+    overflow: hidden;
+}
+
+#player {
+    width: 40px;
+    height: 40px;
+    background: #00e5ff;
+    position: absolute;
+    bottom: 15px;
+    left: 180px;
+    clip-path: polygon(50% 0, 100% 100%, 50% 75%, 0 100%);
+}
+
+.bullet {
+    width: 6px;
+    height: 15px;
+    background: yellow;
+    position: absolute;
+    border-radius: 5px;
+}
+
+.enemy {
+    width: 35px;
+    height: 35px;
+    background: #ff3434;
+    position: absolute;
+    border-radius: 50%;
+    box-shadow: 0 0 12px red;
+}
+
+#info {
+    display: flex;
+    justify-content: space-around;
+    padding: 10px;
+    font-size: 18px;
+}
+
+#message {
+    position: absolute;
+    top: 40%;
+    width: 100%;
+    font-size: 25px;
+    color: yellow;
+    z-index: 5;
+}
+
+button {
+    padding: 12px 25px;
+    background: #00e5ff;
+    border: none;
+    border-radius: 8px;
+    font-size: 17px;
+    cursor: pointer;
+    margin: 10px;
+    font-weight: bold;
+}
+
+.controls {
+    margin: 10px;
+}
+
+.controls button {
+    width: 65px;
+    padding: 15px 5px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🚀 SHOOTING GAME</h1>
+
+<div id="info">
+    <span>Score: <b id="score">0</b></span>
+    <span>Health: <b id="health">100</b></span>
+</div>
+
+<div id="game">
+    <div id="player"></div>
+    <div id="message">PRESS START TO PLAY</div>
+</div>
+
+<button onclick="startGame()">START GAME</button>
+
+<div class="controls">
+    <button onclick="moveLeft()">⬅️</button>
+    <button onclick="shoot()">🔥</button>
+    <button onclick="moveRight()">➡️</button>
+</div>
+
+<p>Keyboard: Arrow Keys = Move | Space = Shoot</p>
+
+<script>
+
+const game = document.getElementById("game");
+const player = document.getElementById("player");
+const message = document.getElementById("message");
+
+let playerX = 180;
+let score = 0;
+let health = 100;
+let bullets = [];
+let enemies = [];
+let running = false;
+let gameLoop;
+let enemyTimer;
+let keys = {};
+
+function updatePlayer() {
+    player.style.left = playerX + "px";
+}
+
+function moveLeft() {
+    if (running) {
+        playerX = Math.max(0, playerX - 25);
+        updatePlayer();
+    }
+}
+
+function moveRight() {
+    if (running) {
+        playerX = Math.min(game.clientWidth - 40, playerX + 25);
+        updatePlayer();
+    }
+}
+
+function shoot() {
+    if (!running) return;
+
+    let bullet = document.createElement("div");
+    bullet.className = "bullet";
+
+    bullet.style.left = (playerX + 17) + "px";
+    bullet.style.top = (game.clientHeight - 70) + "px";
+
+    game.appendChild(bullet);
+    bullets.push(bullet);
+}
+
+function createEnemy() {
+    if (!running) return;
+
+    let enemy = document.createElement("div");
+    enemy.className = "enemy";
+
+    let x = Math.random() * (game.clientWidth - 35);
+
+    enemy.style.left = x + "px";
+    enemy.style.top = "0px";
+
+    game.appendChild(enemy);
+
+    enemies.push({
+        element: enemy,
+        x: x,
+        y: 0
+    });
+}
+
+function collision(a, b) {
+    return (
+        a.left < b.right &&
+        a.right > b.left &&
+        a.top < b.bottom &&
+        a.bottom > b.top
+    );
+}
+
+function endGame() {
+    running = false;
+    clearInterval(gameLoop);
+    clearInterval(enemyTimer);
+
+    message.innerHTML =
+        "GAME OVER!<br>Final Score: " + score;
+    message.style.display = "block";
+}
+
+function startGame() {
+    clearInterval(gameLoop);
+    clearInterval(enemyTimer);
+
+    bullets.forEach(b => b.remove());
+    enemies.forEach(e => e.element.remove());
+
+    bullets = [];
+    enemies = [];
+
+    score = 0;
+    health = 100;
+    playerX = game.clientWidth / 2 - 20;
+
+    document.getElementById("score").innerText = score;
+    document.getElementById("health").innerText = health;
+
+    updatePlayer();
+
+    message.style.display = "none";
+    running = true;
+
+    enemyTimer = setInterval(createEnemy, 1000);
+    gameLoop = setInterval(updateGame, 20);
+}
+
+function updateGame() {
+
+    // Keyboard movement
+    if (keys["ArrowLeft"]) moveLeft();
+    if (keys["ArrowRight"]) moveRight();
+
+    // Move bullets
+    bullets.forEach((bullet, bi) => {
+
+        let y = parseInt(bullet.style.top);
+        bullet.style.top = (y - 8) + "px";
+
+        if (y < 0) {
+            bullet.remove();
+            bullets.splice(bi, 1);
+        }
+    });
+
+    // Move enemies
+    enemies.forEach((enemy, ei) => {
+
+        enemy.y += 3;
+        enemy.element.style.top = enemy.y + "px";
+
+        // Enemy reaches player
+        if (enemy.y > game.clientHeight - 55) {
+
+            enemy.element.remove();
+            enemies.splice(ei, 1);
+
+            health -= 20;
+            document.getElementById("health").innerText = health;
+
+            if (health <= 0) endGame();
+            return;
+        }
+
+        // Bullet collision
+        bullets.forEach((bullet, bi) => {
+
+            if (
+                bullet.parentElement &&
+                enemy.element.parentElement &&
+                collision(
+                    bullet.getBoundingClientRect(),
+                    enemy.element.getBoundingClientRect()
+                )
+            ) {
+
+                bullet.remove();
+                enemy.element.remove();
+
+                bullets.splice(bi, 1);
+                enemies.splice(ei, 1);
+
+                score += 10;
+
+                document.getElementById("score").innerText = score;
+            }
+        });
+    });
+}
+
+// Keyboard controls
+document.addEventListener("keydown", function(e) {
+
+    keys[e.key] = true;
+
+    if (e.code === "Space") {
+        e.preventDefault();
+        if (!e.repeat) shoot();
+    }
+});
+
+document.addEventListener("keyup", function(e) {
+    keys[e.key] = false;
+});
+
+</script>
+
+</body>
+</html>
